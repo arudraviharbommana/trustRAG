@@ -1,0 +1,63 @@
+:root {
+  font-family: 'DM Sans', Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: #172033;
+  background: #f7f9fc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-weight: 400;
+
+  --page-bg: #f7f9fc;
+  --surface: #fff;
+  --surface-soft: #fbfcff;
+  --accent: #4263eb;
+  --accent-soft: #eef2ff;
+  --accent-dark: #3150cc;
+  --text-primary: #172033;
+  --text-secondary: #68758a;
+  --text-muted: #8d98aa;
+  --border: #e5eaf2;
+  --border-strong: #dce3ee;
+  --success: #16845b;
+  --success-bg: #e9f7f0;
+  --warning: #b97518;
+  --warning-bg: #fff5e7;
+  --danger: #d94b54;
+  --danger-bg: #fff0f0;
+  --shadow-card: 0 2px 8px rgb(34 52 87 / 3%), 0 1px 2px rgb(34 52 87 / 2%);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-width: 360px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--page-bg);
+}
+
+button, input, textarea, select { font: inherit; }
+button { color: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgb(66 99 235 / 26%);
+  outline-offset: 2px;
+}
+
+a { color: inherit; }
+#root { min-height: 100vh; }
+
+.sr-only, .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+::selection { color: #fff; background: #4263eb; }
