@@ -1,15 +1,21 @@
-import { unavailable } from './api'
+import api, { unavailable } from './api'
 import type { DocumentRecord, EmbeddingGraph, KnowledgeChunk } from '../types/api'
 
 export const documentService = {
-  list: () => unavailable<DocumentRecord[]>('Document listing'),
-  upload: (file: File) => {
-    void file
-    return unavailable<DocumentRecord>('Document upload')
+  list: async () => {
+    const { data } = await api.get<DocumentRecord[]>('/api/documents')
+    return data
   },
-  remove: (id: string) => {
-    void id
-    return unavailable<void>('Document deletion')
+  upload: async (file: File) => {
+    const formData = new FormData()
+    formData.append('file', file, file.name)
+    const { data } = await api.post<DocumentRecord>('/api/documents/upload', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+    return data
+  },
+  remove: async (id: string) => {
+    await api.delete(`/api/documents/${encodeURIComponent(id)}`)
   },
   reprocess: (id: string) => {
     void id

@@ -7,14 +7,6 @@ import PageHeading from '../components/common/PageHeading'
 import { documentService } from '../services/documentService'
 import type { DocumentRecord } from '../types/api'
 
-function getFileType(fileName: string): DocumentRecord['fileType'] | undefined {
-  const extension = fileName.split('.').pop()?.toLowerCase()
-  if (extension === 'pdf') return 'PDF'
-  if (extension === 'docx') return 'DOCX'
-  if (extension === 'pptx') return 'PPTX'
-  return undefined
-}
-
 export default function Documents() {
   const [documents, setDocuments] = useState<DocumentRecord[]>([])
   const [loading, setLoading] = useState(true)
@@ -59,10 +51,6 @@ export default function Documents() {
 
   const uploadFile = async (file?: File) => {
     if (!file) return
-    if (!getFileType(file.name)) {
-      setUploadError(`"${file.name}" is not supported. Choose a PDF, DOCX, or PPTX file.`)
-      return
-    }
     setUploadError('')
     setUploading(true)
     setUploadingName(file.name)
@@ -127,9 +115,8 @@ export default function Documents() {
         ref={fileInput}
         type="file"
         className="visually-hidden"
-        accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation"
         onChange={(event) => { void uploadFile(event.target.files?.[0]); event.currentTarget.value = '' }}
-        aria-label="Choose a PDF, DOCX, or PPTX file"
+        aria-label="Choose a file"
       />
 
       <div
@@ -139,7 +126,7 @@ export default function Documents() {
         onDrop={handleDrop}
       >
         <div className="upload-symbol"><Upload size={21} /></div>
-        <div><strong>Drop documents to add to your library</strong><p>PDF, DOCX, or PPTX · Browse your files to select a document</p></div>
+        <div><strong>Drop documents to add to your library</strong><p>Any file type · Browse your files to select a document</p></div>
         <button className="button button-secondary button-small" onClick={() => fileInput.current?.click()}>Browse files</button>
       </div>
       {uploadError && <div className="inline-error" role="alert">{uploadError}</div>}

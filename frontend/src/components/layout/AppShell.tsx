@@ -1,26 +1,16 @@
 import {
-  Activity,
-  Bell,
-  BookOpen,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  CircleHelp,
   Database,
-  FileCheck2,
-  Files,
-  FlaskConical,
-  LayoutDashboard,
   Menu,
-  Search,
-  Settings as SettingsIcon,
+  FlaskConical,
   ShieldCheck,
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { getBackendHealth } from '../../services/api'
 
 interface NavigationItem {
@@ -30,38 +20,21 @@ interface NavigationItem {
 }
 
 const navigation: NavigationItem[] = [
-  { label: 'Overview', path: '/overview', icon: LayoutDashboard },
-  { label: 'Documents', path: '/documents', icon: Files },
-  { label: 'Knowledge Base', path: '/knowledge', icon: Database },
-  { label: 'Ask TrustRAG', path: '/ask', icon: BookOpen },
-  { label: 'Validation Reports', path: '/reports', icon: FileCheck2 },
-  { label: 'Pipeline Explorer', path: '/pipeline', icon: Activity },
-  { label: 'Evaluation Lab', path: '/evaluations', icon: FlaskConical },
-  { label: 'History', path: '/history', icon: ShieldCheck },
+  { label: 'Evaluate', path: '/evaluate', icon: FlaskConical },
+  { label: 'Knowledge Base', path: '/knowledge-base', icon: Database },
 ]
 
 const pageTitles: Record<string, string> = {
-  '/overview': 'Overview',
-  '/documents': 'Documents',
-  '/knowledge': 'Knowledge Base',
-  '/ask': 'Ask TrustRAG',
-  '/reports': 'Validation Reports',
-  '/pipeline': 'Pipeline Explorer',
-  '/evaluations': 'Evaluation Lab',
-  '/history': 'History',
-  '/settings': 'Settings',
+  '/evaluate': 'Evaluate',
+  '/knowledge-base': 'Knowledge Base',
 }
 
 export default function AppShell() {
   const location = useLocation()
-  const navigate = useNavigate()
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [search, setSearch] = useState('')
-  const [showNotifications, setShowNotifications] = useState(false)
-  const [showProfile, setShowProfile] = useState(false)
   const [backendStatus, setBackendStatus] = useState<'checking' | 'online' | 'offline'>('checking')
-  const title = pageTitles[location.pathname] ?? 'Overview'
+  const title = pageTitles[location.pathname] ?? 'Evaluate'
 
   useEffect(() => {
     let active = true
@@ -73,25 +46,34 @@ export default function AppShell() {
     }
   }, [])
 
-  const submitSearch = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const query = search.trim()
-    if (query) navigate(`/documents?search=${encodeURIComponent(query)}`)
-  }
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileOpen(false)
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [])
 
   return (
     <div className={`app-shell${collapsed ? ' sidebar-collapsed' : ''}${mobileOpen ? ' mobile-nav-open' : ''}`}>
       {mobileOpen && <button className="mobile-backdrop" onClick={() => setMobileOpen(false)} aria-label="Close navigation" />}
-      <aside className="sidebar">
+      <aside className="sidebar" id="primary-sidebar">
         <div className="brand-row">
-          <Link to="/overview" className="brand" aria-label="TrustRAG overview">
+          <Link to="/evaluate" className="brand" aria-label="TrustRAG evaluation workspace" onClick={() => setMobileOpen(false)}>
             <span className="brand-mark"><ShieldCheck size={21} strokeWidth={2.2} /></span>
             <span className="brand-name">Trust<span>RAG</span></span>
           </Link>
-          <button className="icon-button sidebar-collapse" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>
+          <button
+            className="icon-button sidebar-collapse"
+            onClick={() => setCollapsed((value) => !value)}
+            aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+            aria-expanded={!collapsed}
+            aria-controls="primary-sidebar"
+            title={collapsed ? 'Expand navigation' : 'Collapse navigation'}
+          >
             {collapsed ? <ChevronRight size={17} /> : <ChevronLeft size={17} />}
           </button>
-          <button className="icon-button mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation"><X size={18} /></button>
+          <button className="icon-button mobile-close" onClick={() => setMobileOpen(false)} aria-label="Close navigation" aria-controls="primary-sidebar"><X size={18} /></button>
         </div>
 
         <div className="workspace-label">WORKSPACE</div>
@@ -105,16 +87,9 @@ export default function AppShell() {
         </nav>
 
         <div className="sidebar-bottom">
-          <div className="workspace-label">PREFERENCES</div>
-          <NavLink to="/settings" onClick={() => setMobileOpen(false)} title={collapsed ? 'Settings' : undefined} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-            <SettingsIcon size={18} strokeWidth={1.8} /><span>Settings</span>
-          </NavLink>
-          <a className="nav-link" href="mailto:support@trustrag.local?subject=TrustRAG%20support">
-            <CircleHelp size={18} strokeWidth={1.8} /><span>Help & support</span>
-          </a>
           <div className="sidebar-user">
             <div className="avatar">TR</div>
-            <div className="user-copy"><strong>Research workspace</strong><span>Personal plan</span></div>
+            <div className="user-copy"><strong>Research workspace</strong><span>Evidence-first evaluation</span></div>
             <ChevronDown size={15} className="user-chevron" />
           </div>
         </div>
@@ -123,30 +98,21 @@ export default function AppShell() {
       <div className="main-shell">
         <header className="topbar">
           <div className="topbar-title">
-            <button className="icon-button mobile-menu" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><Menu size={19} /></button>
+            <button
+              className="icon-button mobile-menu"
+              onClick={() => setMobileOpen((value) => !value)}
+              aria-label={mobileOpen ? 'Close navigation' : 'Open navigation'}
+              aria-expanded={mobileOpen}
+              aria-controls="primary-sidebar"
+            >
+              <Menu size={19} />
+            </button>
             <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>{title}</strong></div>
           </div>
           <div className="topbar-actions">
-            <form className="global-search" onSubmit={submitSearch}>
-              <Search size={16} aria-hidden="true" />
-              <input aria-label="Search documents" placeholder="Search documents..." value={search} onChange={(event) => setSearch(event.target.value)} />
-              <kbd>/</kbd>
-            </form>
             <span className={`backend-pill ${backendStatus}`} title={`Backend ${backendStatus}`}>
               <span className="status-dot" />{backendStatus === 'checking' ? 'Checking API' : backendStatus === 'online' ? 'API connected' : 'API offline'}
             </span>
-            <div className="popover-wrap">
-              <button className="icon-button notification-button" aria-label="Notifications" aria-expanded={showNotifications} onClick={() => { setShowNotifications(!showNotifications); setShowProfile(false) }}>
-                <Bell size={18} /><span className="notification-dot" />
-              </button>
-              {showNotifications && <div className="top-popover"><strong>Notifications</strong><p>You’re all caught up.</p></div>}
-            </div>
-            <div className="popover-wrap">
-              <button className="profile-button" aria-label="Open profile menu" aria-expanded={showProfile} onClick={() => { setShowProfile(!showProfile); setShowNotifications(false) }}>
-                <span className="avatar avatar-small">TR</span><ChevronDown size={14} />
-              </button>
-              {showProfile && <div className="top-popover profile-popover"><strong>Research workspace</strong><span>Personal plan</span><Link to="/settings" onClick={() => setShowProfile(false)}>Workspace settings</Link></div>}
-            </div>
           </div>
         </header>
         <main className="main-content"><Outlet /></main>
