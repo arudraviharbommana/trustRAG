@@ -1,6 +1,13 @@
 # TrustRAG frontend
 
-Responsive React + TypeScript application for exploring evidence-grounded answers, document indexing, claim validation, and evaluation workflows.
+Responsive React + TypeScript frontend for TrustRAG's document management and
+existing-response evaluation workflows.
+
+## Active routes
+
+- `/evaluate` - submit a query, response, retrieved passages, and optional persistent
+  evidence for heuristic evaluation
+- `/knowledge-base` - upload, list, search, refresh, and delete documents
 
 ## Run locally
 
@@ -10,13 +17,28 @@ cp .env.example .env
 npm run dev
 ```
 
-Set `VITE_API_BASE_URL` to the FastAPI origin. It defaults to `http://localhost:8000`. The existing backend currently implements `/` and `/api/health`; the UI uses `/api/health` to show connection status.
+Set `VITE_API_BASE_URL` to the FastAPI origin. It defaults to
+`http://localhost:8000`.
 
 ## Backend integration status
 
-Axios configuration and integration boundaries live under `src/services/`. The document, chunk/embedding, query, validation, evaluation, history, and settings services currently throw an explicit integration-unavailable error because their endpoints and response contracts are not implemented in the backend. The UI displays empty states and errors instead of fabricating successful results. Add backend routes and response types centrally before enabling those operations.
+Axios configuration and integration boundaries live under `src/services/`.
 
-The pipeline view is an architectural explanation, not live execution telemetry. Embedding visualizations display nodes only when the backend returns real coordinates. Provider credentials must remain backend-managed and are never collected or saved by this frontend.
+The implemented integrations are:
+
+- `GET /api/health`
+- `GET /api/documents`
+- `POST /api/documents/upload`
+- `DELETE /api/documents/{id}`
+- `POST /api/evaluate`
+
+Question answering, history, settings, validation reports, chunks, embeddings,
+reprocessing, evaluation datasets, and evaluation runs remain integration boundaries
+and return explicit unavailable errors. The UI does not present them as successful
+backend results.
+
+Evaluate-page file attachments are local workspace selections. They are not uploaded
+or added to evidence automatically.
 
 ## Checks
 
