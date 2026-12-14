@@ -40,14 +40,13 @@ Primary
 
 Main research workspace
 - Enter a query.
-- Select knowledge sources.
 - Run TrustRAG evaluation.
 - View generated answer and validation results.
   
   Knowledge Base
   
   Supporting workspace
-- Upload PDF, DOCX and TXT documents.
+- Upload images of all formats like jpg, jpeg, pptx, PDF, DOCX, txt documents, coding files like .c, .cpp, .py, .java
 - View uploaded documents and processing status.
 - Delete documents.
 - Preserve documents across sessions.
